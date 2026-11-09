@@ -52,6 +52,7 @@ namespace ChatServer
             btnBaslat.TabIndex = 2;
             btnBaslat.Text = "Sunucuyu Başlat";
             btnBaslat.UseVisualStyleBackColor = true;
+            btnBaslat.Click += btnBaslat_Click;
             //
             // lblDurum
             //
@@ -111,6 +112,7 @@ namespace ChatServer
             Controls.Add(lblPort);
             Name = "Form1";
             Text = "Sohbet Sunucusu";
+            FormClosing += Form1_FormClosing;
             ResumeLayout(false);
             PerformLayout();
         }
