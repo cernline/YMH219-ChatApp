@@ -89,6 +89,7 @@ namespace ChatClient
             btnBaglan.TabIndex = 6;
             btnBaglan.Text = "Bağlan";
             btnBaglan.UseVisualStyleBackColor = true;
+            btnBaglan.Click += btnBaglan_Click;
             //
             // btnKes
             //

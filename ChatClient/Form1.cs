@@ -1,9 +1,72 @@
-namespace ChatClient;
+using System.Net.Sockets;
 
-public partial class Form1 : Form
+namespace ChatClient
 {
-    public Form1()
+    public partial class Form1 : Form
     {
-        InitializeComponent();
+        private TcpClient? istemci;
+        private StreamReader? reader;
+        private StreamWriter? writer;
+        private string kullaniciAdi = "";
+
+        public Form1()
+        {
+            InitializeComponent();
+        }
+
+        private async void btnBaglan_Click(object sender, EventArgs e)
+        {
+            string ad = txtKullanici.Text.Trim();
+            if (ad == "" || ad.Contains('|'))
+            {
+                MessageBox.Show("Geçerli bir kullanıcı adı girin (| karakteri kullanılamaz).", "Uyarı");
+                return;
+            }
+
+            if (!int.TryParse(txtPort.Text, out int port) || port < 1 || port > 65535)
+            {
+                MessageBox.Show("Geçerli bir port girin (1-65535).", "Uyarı");
+                return;
+            }
+
+            try
+            {
+                istemci = new TcpClient();
+                await istemci.ConnectAsync(txtSunucu.Text.Trim(), port);
+                NetworkStream stream = istemci.GetStream();
+                reader = new StreamReader(stream);
+                writer = new StreamWriter(stream) { AutoFlush = true };
+
+                // İlk satır olarak kullanıcı adı gönderiliyor.
+                await writer.WriteLineAsync(ad);
+            }
+            catch (SocketException ex)
+            {
+                istemci?.Close();
+                istemci = null;
+                MessageBox.Show("Sunucuya bağlanılamadı: " + ex.Message, "Hata");
+                return;
+            }
+
+            kullaniciAdi = ad;
+            BaglantiDurumu(true);
+            MesajYaz("Sunucuya bağlanıldı.");
+        }
+
+        private void BaglantiDurumu(bool bagli)
+        {
+            btnBaglan.Enabled = !bagli;
+            btnKes.Enabled = bagli;
+            btnGonder.Enabled = bagli;
+            txtSunucu.Enabled = !bagli;
+            txtPort.Enabled = !bagli;
+            txtKullanici.Enabled = !bagli;
+            lblDurum.Text = bagli ? "Durum: Bağlı (" + kullaniciAdi + ")" : "Durum: Bağlı değil";
+        }
+
+        private void MesajYaz(string metin)
+        {
+            lstMesajlar.Items.Add("[" + DateTime.Now.ToString("HH:mm:ss") + "] " + metin);
+        }
     }
 }

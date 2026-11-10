@@ -53,14 +53,48 @@ namespace ChatServer
             {
                 try
                 {
-                    TcpClient istemci = await listener!.AcceptTcpClientAsync();
-                    LogYaz("Yeni bağlantı: " + istemci.Client.RemoteEndPoint);
-                    istemci.Close();
+                    TcpClient tcp = await listener!.AcceptTcpClientAsync();
+                    _ = IstemciyiDinle(tcp);
                 }
                 catch (Exception ex) when (ex is SocketException || ex is ObjectDisposedException)
                 {
                     // Durdur çağrıldığında dinleme bu hatayla biter.
                     break;
+                }
+            }
+        }
+
+        private async Task IstemciyiDinle(TcpClient tcp)
+        {
+            string? ad = null;
+            try
+            {
+                StreamReader reader = new StreamReader(tcp.GetStream());
+
+                // İstemci bağlanınca ilk satırda kullanıcı adını gönderiyor.
+                ad = await reader.ReadLineAsync();
+                if (string.IsNullOrWhiteSpace(ad))
+                {
+                    return;
+                }
+
+                LogYaz(ad + " bağlandı (" + tcp.Client.RemoteEndPoint + ").");
+
+                // Mesajlar sonraki adımda işlenecek, şimdilik bağlantı kopana kadar okunuyor.
+                while (await reader.ReadLineAsync() != null)
+                {
+                }
+            }
+            catch (Exception ex) when (ex is IOException || ex is ObjectDisposedException)
+            {
+                // Bağlantı koptu.
+            }
+            finally
+            {
+                tcp.Close();
+                if (ad != null && !IsDisposed)
+                {
+                    LogYaz(ad + " ayrıldı.");
                 }
             }
         }
