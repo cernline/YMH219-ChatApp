@@ -7,6 +7,7 @@ namespace ChatServer
     {
         private TcpListener? listener;
         private bool calisiyor = false;
+        private readonly List<BagliIstemci> istemciler = new List<BagliIstemci>();
 
         public Form1()
         {
@@ -66,19 +67,22 @@ namespace ChatServer
 
         private async Task IstemciyiDinle(TcpClient tcp)
         {
-            string? ad = null;
+            BagliIstemci? istemci = null;
             try
             {
                 StreamReader reader = new StreamReader(tcp.GetStream());
 
                 // İstemci bağlanınca ilk satırda kullanıcı adını gönderiyor.
-                ad = await reader.ReadLineAsync();
+                string? ad = await reader.ReadLineAsync();
                 if (string.IsNullOrWhiteSpace(ad))
                 {
                     return;
                 }
 
-                LogYaz(ad + " bağlandı (" + tcp.Client.RemoteEndPoint + ").");
+                istemci = new BagliIstemci(tcp, ad.Trim());
+                istemciler.Add(istemci);
+                lstIstemciler.Items.Add(istemci);
+                LogYaz(istemci.Ad + " bağlandı.");
 
                 // Mesajlar sonraki adımda işlenecek, şimdilik bağlantı kopana kadar okunuyor.
                 while (await reader.ReadLineAsync() != null)
@@ -92,9 +96,11 @@ namespace ChatServer
             finally
             {
                 tcp.Close();
-                if (ad != null && !IsDisposed)
+                if (istemci != null && !IsDisposed)
                 {
-                    LogYaz(ad + " ayrıldı.");
+                    istemciler.Remove(istemci);
+                    lstIstemciler.Items.Remove(istemci);
+                    LogYaz(istemci.Ad + " ayrıldı.");
                 }
             }
         }
@@ -103,6 +109,10 @@ namespace ChatServer
         {
             calisiyor = false;
             listener?.Stop();
+            foreach (BagliIstemci istemci in istemciler.ToList())
+            {
+                istemci.Client.Close();
+            }
             btnBaslat.Text = "Sunucuyu Başlat";
             txtPort.Enabled = true;
             lblDurum.Text = "Durum: Kapalı";
