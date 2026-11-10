@@ -97,6 +97,7 @@ namespace ChatServer
                     // Gönderen adı sunucudaki kayıttan alınıyor.
                     ChatMessage mesaj = new ChatMessage(istemci.Ad, gelen.Text, gelen.Time);
                     lstMesajlar.Items.Add(mesaj.ToString());
+                    await Yayinla(mesaj, istemci);
                 }
             }
             catch (Exception ex) when (ex is IOException || ex is ObjectDisposedException)
@@ -111,6 +112,27 @@ namespace ChatServer
                     istemciler.Remove(istemci);
                     lstIstemciler.Items.Remove(istemci);
                     LogYaz(istemci.Ad + " ayrıldı.");
+                }
+            }
+        }
+
+        // Mesaj gönderen dışındaki tüm bağlı istemcilere iletiliyor.
+        private async Task Yayinla(ChatMessage mesaj, BagliIstemci gonderen)
+        {
+            foreach (BagliIstemci istemci in istemciler.ToList())
+            {
+                if (istemci == gonderen)
+                {
+                    continue;
+                }
+
+                try
+                {
+                    await istemci.Writer.WriteLineAsync(mesaj.ToLine());
+                }
+                catch (Exception ex) when (ex is IOException || ex is ObjectDisposedException)
+                {
+                    // Bu istemcinin bağlantısı kopmuş, kendi döngüsünde listeden çıkarılacak.
                 }
             }
         }

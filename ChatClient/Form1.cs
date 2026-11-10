@@ -52,6 +52,29 @@ namespace ChatClient
             kullaniciAdi = ad;
             BaglantiDurumu(true);
             MesajYaz("Sunucuya bağlanıldı.");
+
+            await MesajlariDinle();
+        }
+
+        // Sunucudan gelen diğer kullanıcıların mesajları
+        private async Task MesajlariDinle()
+        {
+            try
+            {
+                string? satir;
+                while ((satir = await reader!.ReadLineAsync()) != null)
+                {
+                    ChatMessage? mesaj = ChatMessage.FromLine(satir);
+                    if (mesaj != null)
+                    {
+                        lstMesajlar.Items.Add(mesaj.ToString());
+                    }
+                }
+            }
+            catch (Exception ex) when (ex is IOException || ex is ObjectDisposedException)
+            {
+                // Bağlantı koptu.
+            }
         }
 
         private async void btnGonder_Click(object sender, EventArgs e)
