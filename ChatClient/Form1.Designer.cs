@@ -100,6 +100,7 @@ namespace ChatClient
             btnKes.TabIndex = 7;
             btnKes.Text = "Bağlantıyı Kes";
             btnKes.UseVisualStyleBackColor = true;
+            btnKes.Click += btnKes_Click;
             //
             // lblDurum
             //
@@ -156,6 +157,7 @@ namespace ChatClient
             Name = "Form1";
             AcceptButton = btnGonder;
             Text = "Sohbet İstemcisi";
+            FormClosing += Form1_FormClosing;
             ResumeLayout(false);
             PerformLayout();
         }

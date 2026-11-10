@@ -53,16 +53,16 @@ namespace ChatClient
             BaglantiDurumu(true);
             MesajYaz("Sunucuya bağlanıldı.");
 
-            await MesajlariDinle();
+            await MesajlariDinle(reader);
         }
 
         // Sunucudan gelen diğer kullanıcıların mesajları
-        private async Task MesajlariDinle()
+        private async Task MesajlariDinle(StreamReader okuyucu)
         {
             try
             {
                 string? satir;
-                while ((satir = await reader!.ReadLineAsync()) != null)
+                while ((satir = await okuyucu.ReadLineAsync()) != null)
                 {
                     ChatMessage? mesaj = ChatMessage.FromLine(satir);
                     if (mesaj != null)
@@ -91,6 +91,21 @@ namespace ChatClient
             txtMesaj.Clear();
         }
 
+        private void btnKes_Click(object sender, EventArgs e)
+        {
+            BaglantiyiKapat();
+            MesajYaz("Bağlantı kesildi.");
+        }
+
+        private void BaglantiyiKapat()
+        {
+            istemci?.Close();
+            istemci = null;
+            reader = null;
+            writer = null;
+            BaglantiDurumu(false);
+        }
+
         private void BaglantiDurumu(bool bagli)
         {
             btnBaglan.Enabled = !bagli;
@@ -105,6 +120,11 @@ namespace ChatClient
         private void MesajYaz(string metin)
         {
             lstMesajlar.Items.Add("[" + DateTime.Now.ToString("HH:mm:ss") + "] " + metin);
+        }
+
+        private void Form1_FormClosing(object sender, FormClosingEventArgs e)
+        {
+            istemci?.Close();
         }
     }
 }
