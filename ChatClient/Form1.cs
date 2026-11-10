@@ -30,6 +30,12 @@ namespace ChatClient
                 return;
             }
 
+            if (txtSunucu.Text.Trim() == "")
+            {
+                MessageBox.Show("Sunucu adresini girin.", "Uyarı");
+                return;
+            }
+
             try
             {
                 istemci = new TcpClient();
@@ -41,11 +47,11 @@ namespace ChatClient
                 // İlk satır olarak kullanıcı adı gönderiliyor.
                 await writer.WriteLineAsync(ad);
             }
-            catch (SocketException ex)
+            catch (Exception ex) when (ex is SocketException || ex is IOException)
             {
                 istemci?.Close();
                 istemci = null;
-                MessageBox.Show("Sunucuya bağlanılamadı: " + ex.Message, "Hata");
+                MessageBox.Show("Sunucuya bağlanılamadı. Sunucunun açık olduğundan ve adres/port bilgisinin doğru olduğundan emin olun.\n\n" + ex.Message, "Bağlantı Hatası");
                 return;
             }
 
@@ -73,7 +79,15 @@ namespace ChatClient
             }
             catch (Exception ex) when (ex is IOException || ex is ObjectDisposedException)
             {
-                // Bağlantı koptu.
+                // Bağlantı koptu, aşağıda kullanıcıya bildiriliyor.
+            }
+
+            // Bağlantıyı kullanıcı kesmediyse sunucu kapanmış ya da bağlantı kopmuştur.
+            if (reader == okuyucu && !IsDisposed)
+            {
+                BaglantiyiKapat();
+                MesajYaz("Sunucu ile bağlantı koptu.");
+                MessageBox.Show("Sunucu ile bağlantı koptu.", "Bağlantı Hatası");
             }
         }
 
@@ -86,7 +100,18 @@ namespace ChatClient
             }
 
             ChatMessage mesaj = new ChatMessage(kullaniciAdi, metin, DateTime.Now);
-            await writer.WriteLineAsync(mesaj.ToLine());
+            try
+            {
+                await writer.WriteLineAsync(mesaj.ToLine());
+            }
+            catch (Exception ex) when (ex is IOException || ex is ObjectDisposedException)
+            {
+                BaglantiyiKapat();
+                MesajYaz("Mesaj gönderilemedi, bağlantı kesildi.");
+                MessageBox.Show("Mesaj gönderilemedi. Sunucu ile bağlantı kesildi.", "Bağlantı Hatası");
+                return;
+            }
+
             lstMesajlar.Items.Add(mesaj.ToString());
             txtMesaj.Clear();
         }
