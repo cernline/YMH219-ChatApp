@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Sockets;
+using ChatApp;
 
 namespace ChatServer
 {
@@ -84,9 +85,18 @@ namespace ChatServer
                 lstIstemciler.Items.Add(istemci);
                 LogYaz(istemci.Ad + " bağlandı.");
 
-                // Mesajlar sonraki adımda işlenecek, şimdilik bağlantı kopana kadar okunuyor.
-                while (await reader.ReadLineAsync() != null)
+                string? satir;
+                while ((satir = await reader.ReadLineAsync()) != null)
                 {
+                    ChatMessage? gelen = ChatMessage.FromLine(satir);
+                    if (gelen == null)
+                    {
+                        continue;
+                    }
+
+                    // Gönderen adı sunucudaki kayıttan alınıyor.
+                    ChatMessage mesaj = new ChatMessage(istemci.Ad, gelen.Text, gelen.Time);
+                    lstMesajlar.Items.Add(mesaj.ToString());
                 }
             }
             catch (Exception ex) when (ex is IOException || ex is ObjectDisposedException)

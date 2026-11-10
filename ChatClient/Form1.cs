@@ -1,4 +1,5 @@
 using System.Net.Sockets;
+using ChatApp;
 
 namespace ChatClient
 {
@@ -51,6 +52,20 @@ namespace ChatClient
             kullaniciAdi = ad;
             BaglantiDurumu(true);
             MesajYaz("Sunucuya bağlanıldı.");
+        }
+
+        private async void btnGonder_Click(object sender, EventArgs e)
+        {
+            string metin = txtMesaj.Text.Trim();
+            if (metin == "" || writer == null)
+            {
+                return;
+            }
+
+            ChatMessage mesaj = new ChatMessage(kullaniciAdi, metin, DateTime.Now);
+            await writer.WriteLineAsync(mesaj.ToLine());
+            lstMesajlar.Items.Add(mesaj.ToString());
+            txtMesaj.Clear();
         }
 
         private void BaglantiDurumu(bool bagli)

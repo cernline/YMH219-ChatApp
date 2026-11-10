@@ -134,6 +134,7 @@ namespace ChatClient
             btnGonder.TabIndex = 11;
             btnGonder.Text = "Mesaj Gönder";
             btnGonder.UseVisualStyleBackColor = true;
+            btnGonder.Click += btnGonder_Click;
             //
             // Form1
             //
@@ -153,6 +154,7 @@ namespace ChatClient
             Controls.Add(txtSunucu);
             Controls.Add(lblSunucu);
             Name = "Form1";
+            AcceptButton = btnGonder;
             Text = "Sohbet İstemcisi";
             ResumeLayout(false);
             PerformLayout();
