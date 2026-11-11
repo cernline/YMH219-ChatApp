@@ -57,19 +57,25 @@ Sınıflar:
 
 ## Ekran Görüntüleri
 
+Program ilk açıldığında sunucu ve istemci:
+
+![Sunucu](<screenshots/Sunucu 2.png>)
+
+![İstemci](<screenshots/İstemci Deneme.png>)
+
 Sunucu, iki istemci bağlıyken:
 
-![Sunucu](screenshots/sunucu.png)
+![Sunucu iki istemci](<screenshots/Deneme (3).png>)
 
-İstemciler:
+![İstemci bağlı](<screenshots/Deneme (1).png>)
 
-![Ceren](screenshots/istemci1.png)
+Sunucu ve üç istemci birlikte:
 
-![Ali](screenshots/istemci2.png)
+![Ekranlar birlikte](<screenshots/Ekranlar birlikte.png>)
 
 Sunucu kapatıldığında istemcide:
 
-![Bağlantı koptu](screenshots/baglanti_hatasi.png)
+![Bağlantı koptu](<screenshots/Deneme (2).png>)
 
 ## Bilinen Sınırlamalar
 
